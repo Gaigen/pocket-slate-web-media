@@ -1,0 +1,62 @@
+plugins {
+    id 'fabric-loom' version '1.15.5' apply false
+    id 'net.neoforged.gradle.userdev' version '7.1.9' apply false
+}
+
+def modJar = { String property, String relativePath ->
+    files(providers.gradleProperty(property).map { rootProject.file(it) }
+            .orElse(rootProject.file(relativePath)).map {
+        if (!it.isFile()) throw new GradleException("Missing ${it}. Build the dependency or pass -P${property}.")
+        it
+    })
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    version = mod_version
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+
+    sourceSets.main.java.srcDir rootProject.file('src/main/java')
+    sourceSets.main.resources.srcDir rootProject.file('src/main/resources')
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+    tasks.named('processResources') {
+        inputs.property 'version', project.version
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+            expand version: project.version
+        }
+    }
+}
+
+project(':fabric') {
+    apply plugin: 'fabric-loom'
+    dependencies {
+        minecraft "com.mojang:minecraft:${minecraft_version}"
+        mappings loom.officialMojangMappings()
+        modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+        modCompileOnly modJar('phoneFabricJar', "../pocket-slate/build/libs/pocket-slate-${phone_version}+${minecraft_version}-fabric.jar")
+        modCompileOnly modJar('webFabricJar', "../inlay-web/build/libs/inlay-web-${web_version}+${minecraft_version}-fabric.jar")
+    }
+    tasks.named('remapJar') {
+        archiveFileName = "pocket-slate-browser-${version}+${minecraft_version}-fabric.jar"
+    }
+}
+
+project(':neoforge') {
+    apply plugin: 'net.neoforged.gradle.userdev'
+    dependencies {
+        implementation 'net.neoforged:neoforge:21.1.215'
+        compileOnly modJar('phoneNeoForgeJar', "../pocket-slate/neoforge/build/libs/pocket-slate-${phone_version}+${minecraft_version}-neoforge.jar")
+        compileOnly modJar('webNeoForgeJar', "../inlay-web/neoforge/build/libs/inlay-web-${web_version}+${minecraft_version}-neoforge.jar")
+    }
+    tasks.named('jar', Jar) {
+        archiveFileName = "pocket-slate-browser-${version}+${minecraft_version}-neoforge.jar"
+    }
+}

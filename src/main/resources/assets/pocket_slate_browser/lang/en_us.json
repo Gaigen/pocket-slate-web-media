@@ -1,0 +1,14 @@
+{
+  "pocket_slate_browser.title": "Browser",
+  "pocket_slate_browser.address": "Enter a web address",
+  "pocket_slate_browser.start": "Enter a web address to start",
+  "pocket_slate_browser.loading": "Loading page…",
+  "pocket_slate_browser.error": "Could not load this page",
+  "pocket_slate_browser.unavailable": "Chromium could not start",
+  "pocket_slate_browser.invalid": "Enter a valid HTTPS address",
+  "pocket_slate_browser.back": "Go back",
+  "pocket_slate_browser.forward": "Go forward",
+  "pocket_slate_browser.reload": "Reload",
+  "pocket_slate_browser.close": "Close browser",
+  "pocket_slate_browser.go": "Open address"
+}

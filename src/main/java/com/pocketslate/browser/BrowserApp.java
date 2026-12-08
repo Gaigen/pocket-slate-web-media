@@ -1,11 +1,13 @@
 package com.pocketslate.browser;
 
 import com.retroconsolemedia.PhoneItem;
+import com.retroconsolemedia.api.client.PhoneAppCanvas;
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneHeldApp;
 import com.retroconsolemedia.client.PhoneOverlayScreen;
 import com.retroconsoleweb.BrowserSurface;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -60,17 +62,24 @@ final class BrowserApp implements PhoneHeldApp {
     @Override
     public Frame frame(Minecraft minecraft, ItemStack handset) {
         if (!ownsDisplay(minecraft, handset)) return null;
-        var state = active.surface.webState();
-        if (state.error()) return Frame.waiting(BrowserModule.text("error"));
-        if ("about:blank".equals(state.url())) return Frame.waiting(BrowserModule.text("title"));
-        var image = active.surface.textureRegion(0, 0, active.width, active.height);
-        return image == null ? Frame.waiting(BrowserModule.text("loading"))
-                : new Frame(image.texture(), (float) active.width / active.height);
+        var texture = active.canvas.texture();
+        return texture == null ? Frame.waiting(BrowserModule.text("loading"))
+                : new Frame(texture, active.view.aspect(), null, true);
+    }
+
+    @Override
+    public void renderDisplay(Minecraft minecraft) {
+        if (active == null || active.view == null || !active.holding(minecraft)) return;
+        var player = minecraft.player;
+        var stack = active.matches(player.getMainHandItem()) ? player.getMainHandItem() : player.getOffhandItem();
+        var graphics = new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource());
+        active.view.renderHeld(graphics, PhoneItem.isLandscape(stack));
     }
 
     @Override
     public void close(Minecraft minecraft) {
         if (active == null) return;
+        active.canvas.close(minecraft);
         active.surface.close();
         active = null;
     }
@@ -80,6 +89,8 @@ final class BrowserApp implements PhoneHeldApp {
         private final ItemStack stack;
         private final UUID handset;
         final BrowserSurface surface = BrowserSurface.openWeb(384, 574);
+        final PhoneAppCanvas canvas = new PhoneAppCanvas();
+        BrowserScreen view;
         private int width = 384;
         private int height = 574;
 

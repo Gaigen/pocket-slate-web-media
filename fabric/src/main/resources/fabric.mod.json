@@ -11,7 +11,7 @@
   "depends": {
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "retroconsole_media": ">=0.1.0-chromium.23",
+    "retroconsole_media": ">=0.1.0-chromium.24",
     "retroconsole_web": ">=0.1.0-probe.9"
   }
 }

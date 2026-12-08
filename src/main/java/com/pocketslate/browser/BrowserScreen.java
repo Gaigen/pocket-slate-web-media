@@ -1,6 +1,5 @@
 package com.pocketslate.browser;
 
-import com.retroconsolemedia.api.client.PhoneAppCanvas;
 import com.retroconsolemedia.api.client.PhoneAppContext;
 import com.retroconsolemedia.api.client.PhoneAppWindow.Bounds;
 import com.retroconsolemedia.api.client.PhoneOrientation;
@@ -33,7 +32,6 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     private final PhoneAppContext phone;
     private final boolean handheld;
     private final PhoneHeldPointer pointer;
-    private final PhoneAppCanvas canvas = new PhoneAppCanvas();
     private Bounds window;
     private Bounds page;
     private EditBox address;
@@ -41,7 +39,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     private Button forward;
     private int panelWidth;
     private int panelHeight;
-    private double scale;
+    private boolean wide;
     private String shownAddress;
     private boolean invalidAddress;
     private boolean pageFocused;
@@ -60,19 +58,16 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override
     protected void init() {
         var previousAddress = address != null && address.isFocused() ? address.getValue() : null;
-        boolean wide = phone.orientation() == PhoneOrientation.LANDSCAPE;
-        if (handheld) {
-            panelWidth = wide ? 356 : 224;
-            panelHeight = wide ? 198 : 402;
-            window = new Bounds(0, 0, panelWidth, panelHeight);
-            scale = 1;
-        } else {
-            window = phone.window().viewport(width, height);
-            panelWidth = wide ? 370 : 224;
-            scale = (double) window.width() / panelWidth;
-            panelHeight = Math.max(50, (int) (window.height() / scale));
-        }
+        window = phone.window().glass(width, height);
+        configurePanel(phone.orientation() == PhoneOrientation.LANDSCAPE, previousAddress);
+        if (shownAddress.isEmpty()) focusAddress();
+        tab.view = this;
+    }
 
+    private void configurePanel(boolean wide, String previousAddress) {
+        this.wide = wide;
+        panelWidth = wide ? 356 : 224;
+        panelHeight = wide ? 198 : 402;
         int addressX = wide ? 74 : EDGE;
         int addressY = wide ? EDGE : BAR + EDGE;
         int addressWidth = panelWidth - addressX - 49;
@@ -89,11 +84,10 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
         address.setValue(previousAddress == null ? shownAddress : previousAddress);
         address.setCursorPosition(0);
         address.setHighlightPos(0);
-        if (shownAddress.isEmpty()) focusAddress();
         addButton("↵", "go", addressX + addressWidth + 3, addressY, 20, this::navigate);
 
         int top = wide ? BAR + 2 : 2 * BAR + 2;
-        page = new Bounds(0, top, panelWidth, Math.max(1, panelHeight - top - (handheld ? FOOTER : 0)));
+        page = new Bounds(0, top, panelWidth, Math.max(1, panelHeight - top - FOOTER));
         int pixelWidth = wide ? 740 : 448;
         tab.resize(pixelWidth, (int) Math.clamp(Math.round(pixelWidth * page.height() / (double) page.width()), 48, 1500));
     }
@@ -101,20 +95,26 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         var point = point(mouseX, mouseY);
-        if (handheld) {
-            canvas.render(minecraft, graphics, panelWidth, panelHeight,
-                    target -> renderContents(target, mark(point.x), mark(point.y), delta));
-        } else {
-            phone.window().draw(graphics, width, height);
-            graphics.pose().pushPose();
-            graphics.pose().translate(window.x(), window.y(), 0);
-            graphics.pose().scale((float) scale, (float) scale, 1);
-            try {
-                renderContents(graphics, mark(point.x), mark(point.y), delta);
-            } finally {
-                graphics.pose().popPose();
-            }
+        paint(graphics, mark(point.x), mark(point.y), delta);
+        if (!handheld && phone.window().drawLauncher(graphics, width, height)) tab.canvas.draw(graphics, window);
+    }
+
+    void renderHeld(GuiGraphics graphics, boolean landscape) {
+        if (wide != landscape) {
+            clearWidgets();
+            configurePanel(landscape, null);
         }
+        paint(graphics, -10000, -10000, 0);
+    }
+
+    float aspect() {
+        return (float) panelWidth / panelHeight;
+    }
+
+    private void paint(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        syncAddress();
+        tab.canvas.render(minecraft, graphics, panelWidth, panelHeight,
+                target -> renderContents(target, mouseX, mouseY, delta));
     }
 
     @Override
@@ -131,9 +131,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
 
         graphics.fill(0, 0, panelWidth, panelHeight, colours.background());
         graphics.fill(page.x(), page.y(), page.right(), page.bottom(), colours.card());
-        if (handheld) {
-            graphics.fill(panelWidth / 2 - 16, panelHeight - 7, panelWidth / 2 + 16, panelHeight - 5, colours.mutedText());
-        }
+        graphics.fill(panelWidth / 2 - 16, panelHeight - 7, panelWidth / 2 + 16, panelHeight - 5, colours.mutedText());
         if (!blank && !state.error() && !tab.surface.failed()) {
             tab.surface.draw(graphics, page.x(), page.y(), page.width(), page.height());
         }
@@ -212,8 +210,10 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
         if (minecraft.player == null || !tab.matches(minecraft.player.getItemInHand(phone.hand()))
                 || handheld && !PhoneOverlayScreen.canInteractWithHeldPhone(minecraft)) {
             onClose();
-            return;
         }
+    }
+
+    private void syncAddress() {
         var state = tab.surface.webState();
         String current = displayAddress(state.url());
         if (!address.isFocused() && !state.loading() && !current.equals(shownAddress)) {
@@ -228,7 +228,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override public boolean hidesHandsAndHud() { return !handheld; }
     @Override public PhoneHeldPointer heldPointer() { return handheld ? pointer : null; }
     @Override public boolean drawsHeldPanel() { return handheld; }
-    @Override public ResourceLocation heldPanelTexture() { return canvas.texture(); }
+    @Override public ResourceLocation heldPanelTexture() { return tab.canvas.texture(); }
     @Override public InteractionHand sharedHand() { return phone.hand(); }
     @Override public Bounds sharedGlass() { return null; }
 
@@ -245,7 +245,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override
     public void removed() {
         if (pagePressed) sendMouse(MouseEvent.MOUSE_RELEASED, new Point(-1, -1), MouseEvent.BUTTON1, 0);
-        canvas.close(minecraft);
+        setFocused(null);
         pointer.reset();
         tab.surface.focus(false);
         pagePressed = false;
@@ -254,7 +254,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override
     public boolean mouseClicked(double x, double y, int button) {
         var position = point(x, y);
-        if (button == 0 && home(x, y, position)) {
+        if (button == 0 && home(position)) {
             leave();
             return true;
         }
@@ -344,9 +344,8 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
         return true;
     }
 
-    private boolean home(double x, double y, Point position) {
-        return handheld ? position.y >= page.bottom() && position.y < panelHeight
-                && Math.abs(position.x - panelWidth / 2.0) < 32 : phone.window().homeGesture(width, height, x, y);
+    private boolean home(Point position) {
+        return position.y >= page.bottom() && position.y < panelHeight && Math.abs(position.x - panelWidth / 2.0) < 32;
     }
 
     private void sendMouse(int action, Point pos, int button, int flags) {
@@ -357,7 +356,9 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     private int webY(Point pos) { return tab.webY((pos.y - page.y()) / page.height()); }
 
     private Point point(double x, double y) {
-        if (!handheld) return new Point((x - window.x()) / scale, (y - window.y()) / scale);
+        if (!handheld) {
+            return new Point((x - window.x()) * panelWidth / window.width(), (y - window.y()) * panelHeight / window.height());
+        }
         var projected = pointer.point(x, y, width, height);
         return projected == null ? new Point(-10000, -10000)
                 : new Point(projected.x() * panelWidth, projected.y() * panelHeight);

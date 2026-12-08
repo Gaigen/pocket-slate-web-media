@@ -18,7 +18,7 @@ side="CLIENT"
 [[dependencies.pocket_slate_browser]]
 modId="retroconsole_media"
 type="required"
-versionRange="[0.1.0-chromium.23,)"
+versionRange="[0.1.0-chromium.24,)"
 ordering="AFTER"
 side="CLIENT"
 

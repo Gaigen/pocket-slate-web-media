@@ -409,8 +409,11 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (key == GLFW.GLFW_KEY_ESCAPE) {
-            if (tab.surface.isFullscreen()) tab.surface.exitFullscreen();
-            else onClose();
+            if ((modifiers & GLFW.GLFW_MOD_SHIFT) != 0 && tab.surface.isFullscreen()) {
+                tab.surface.exitFullscreen();
+            } else {
+                onClose();
+            }
             return true;
         }
         if (!fullscreen && key == GLFW.GLFW_KEY_L && (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0) {

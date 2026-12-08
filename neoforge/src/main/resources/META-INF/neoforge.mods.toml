@@ -9,6 +9,9 @@ displayName="Pocket Slate Browser"
 description="A private web browser for the Pocket Slate phone."
 displayTest="IGNORE_ALL_VERSION"
 
+[[mixins]]
+config="pocket_slate_browser.mixins.json"
+
 [[dependencies.pocket_slate_browser]]
 modId="minecraft"
 type="required"
@@ -25,6 +28,6 @@ side="CLIENT"
 [[dependencies.pocket_slate_browser]]
 modId="retroconsole_web"
 type="required"
-versionRange="[0.1.0-probe.9,)"
+versionRange="[0.1.0-probe.10,)"
 ordering="AFTER"
 side="CLIENT"

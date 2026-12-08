@@ -1,14 +1,14 @@
 {
   "pocket_slate_browser.title": "Браузер",
-  "pocket_slate_browser.address": "Введи адрес сайта",
+  "pocket_slate_browser.address": "Адрес сайта",
   "pocket_slate_browser.start": "Введи адрес сайта",
   "pocket_slate_browser.loading": "Загрузка страницы…",
   "pocket_slate_browser.error": "Не удалось открыть страницу",
   "pocket_slate_browser.unavailable": "Chromium не запустился",
   "pocket_slate_browser.invalid": "Введи корректный HTTPS-адрес",
-  "pocket_slate_browser.back": "Назад",
-  "pocket_slate_browser.forward": "Вперёд",
+  "pocket_slate_browser.back": "Предыдущая страница",
+  "pocket_slate_browser.forward": "Следующая страница",
   "pocket_slate_browser.reload": "Обновить",
-  "pocket_slate_browser.close": "Закрыть браузер",
+  "pocket_slate_browser.close": "К приложениям телефона",
   "pocket_slate_browser.go": "Открыть адрес"
 }

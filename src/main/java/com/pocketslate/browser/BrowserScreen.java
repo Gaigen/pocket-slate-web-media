@@ -7,6 +7,7 @@ import com.retroconsolemedia.client.PhoneHeldPointer;
 import com.retroconsolemedia.client.PhoneOverlayScreen;
 import com.retroconsolemedia.client.PhoneSharedScreen;
 import com.retroconsoleweb.BrowserSurface;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -19,13 +20,18 @@ import org.lwjgl.glfw.GLFW;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.net.URI;
+import java.util.function.Supplier;
 
+import static com.pocketslate.browser.BrowserChrome.Icon;
 import static com.pocketslate.browser.BrowserModule.text;
 
 final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSharedScreen {
-    private static final int BAR = 23;
-    private static final int FOOTER = 12;
-    private static final int EDGE = 5;
+    private static final int TOOL = 25;
+    private static final int ADDRESS_TEXT_Y = (TOOL - 10) / 2 + 2;
+    private static final int FOOTER = 14;
+    private static final int EDGE = 8;
+    private static final int WHEEL_UNITS_PER_NOTCH = 36;
 
     private final BrowserApp owner;
     private final BrowserApp.Tab tab;
@@ -34,12 +40,17 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     private final PhoneHeldPointer pointer;
     private Bounds window;
     private Bounds page;
+    private Bounds navigation;
+    private Bounds addressPill;
+    private Font uiFont;
     private EditBox address;
     private Button back;
     private Button forward;
+    private Button addressAction;
     private int panelWidth;
     private int panelHeight;
     private boolean wide;
+    private boolean fullscreen;
     private String shownAddress;
     private boolean invalidAddress;
     private boolean pageFocused;
@@ -59,6 +70,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     protected void init() {
         var previousAddress = address != null && address.isFocused() ? address.getValue() : null;
         window = phone.window().glass(width, height);
+        if (uiFont == null) uiFont = BrowserChrome.font(font);
         configurePanel(phone.orientation() == PhoneOrientation.LANDSCAPE, previousAddress);
         if (shownAddress.isEmpty()) focusAddress();
         tab.view = this;
@@ -68,26 +80,40 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
         this.wide = wide;
         panelWidth = wide ? 356 : 224;
         panelHeight = wide ? 198 : 402;
-        int addressX = wide ? 74 : EDGE;
-        int addressY = wide ? EDGE : BAR + EDGE;
-        int addressWidth = panelWidth - addressX - 49;
-        addButton("×", "close", panelWidth - EDGE - 20, EDGE, 20, this::leave);
-        back = addButton("←", "back", EDGE, EDGE, 20, tab.surface::goBack);
-        forward = addButton("→", "forward", EDGE + 22, EDGE, 20, tab.surface::goForward);
-        addButton("↻", "reload", EDGE + 44, EDGE, 20, this::reload);
-        address = addRenderableWidget(new EditBox(font, addressX + 5, addressY, addressWidth - 10, 19, text("address")));
+        int toolbarY = panelHeight - FOOTER - TOOL - 5;
+        navigation = new Bounds(EDGE, toolbarY, TOOL * 2, TOOL);
+        int addressX = navigation.right() + 6;
+        addressPill = new Bounds(addressX, toolbarY, panelWidth - EDGE - addressX, TOOL);
+        int addressRight = addressPill.right() - TOOL;
+        back = addButton("back", EDGE, toolbarY, () -> navigateHistory(false));
+        forward = addButton("forward", EDGE + TOOL, toolbarY, () -> navigateHistory(true));
+        address = addRenderableWidget(new EditBox(uiFont, addressX + 22, toolbarY, addressRight - addressX - 25, TOOL, text("address")) {
+            @Override
+            public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+                var colours = phone.theme().content();
+                if (isFocused()) {
+                    setTextColor(colours.text());
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0, ADDRESS_TEXT_Y, 0);
+                    super.renderWidget(graphics, mouseX, mouseY, delta);
+                    graphics.pose().popPose();
+                } else {
+                    drawAddress(graphics, colours.text(), colours.mutedText());
+                }
+            }
+        });
         address.setBordered(false);
         address.setMaxLength(2048);
-        address.setHint(text("address"));
-        address.setTextColor(phone.theme().content().text());
-        shownAddress = displayAddress(tab.surface.webState().url());
-        address.setValue(previousAddress == null ? shownAddress : previousAddress);
-        address.setCursorPosition(0);
-        address.setHighlightPos(0);
-        addButton("↵", "go", addressX + addressWidth + 3, addressY, 20, this::navigate);
+        setAddress(displayAddress(tab.surface.webState().url()));
+        if (previousAddress != null) address.setValue(previousAddress);
+        addressAction = addButton("reload", addressRight, toolbarY, this::reloadOrNavigate);
+        addHomeButton();
+        layoutPage(tab.surface.isFullscreen());
+    }
 
-        int top = wide ? BAR + 2 : 2 * BAR + 2;
-        page = new Bounds(0, top, panelWidth, Math.max(1, panelHeight - top - FOOTER));
+    private void layoutPage(boolean expand) {
+        fullscreen = expand;
+        page = new Bounds(0, 0, panelWidth, expand ? panelHeight : addressPill.y() - 5);
         int pixelWidth = wide ? 740 : 448;
         tab.resize(pixelWidth, (int) Math.clamp(Math.round(pixelWidth * page.height() / (double) page.width()), 48, 1500));
     }
@@ -112,6 +138,11 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     }
 
     private void paint(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        boolean expand = tab.surface.isFullscreen();
+        if (fullscreen != expand) {
+            if (expand) setFocused(null);
+            layoutPage(expand);
+        }
         syncAddress();
         tab.canvas.render(minecraft, graphics, panelWidth, panelHeight,
                 target -> renderContents(target, mouseX, mouseY, delta));
@@ -129,47 +160,95 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
         back.active = state.canGoBack();
         forward.active = state.canGoForward();
 
-        graphics.fill(0, 0, panelWidth, panelHeight, colours.background());
-        graphics.fill(page.x(), page.y(), page.right(), page.bottom(), colours.card());
-        graphics.fill(panelWidth / 2 - 16, panelHeight - 7, panelWidth / 2 + 16, panelHeight - 5, colours.mutedText());
-        if (!blank && !state.error() && !tab.surface.failed()) {
+        graphics.fill(0, 0, panelWidth, panelHeight, fullscreen ? 0xFF000000 : colours.background());
+        boolean failed = tab.surface.failed() || state.error();
+        if (!blank && !failed) {
             tab.surface.draw(graphics, page.x(), page.y(), page.width(), page.height());
         }
-        if (blank || state.error() || tab.surface.failed() || !tab.surface.ready()) {
+        if (blank || failed || !tab.surface.ready()) {
             var label = tab.surface.failed() ? text("unavailable") : state.error() ? text("error")
-                    : blank && !state.loading() ? text("start") : text("loading");
-            graphics.drawCenteredString(font, label, panelWidth / 2, page.y() + Math.max(2, page.height() / 2 - 5), colours.text());
+                    : state.loading() || !blank ? text("loading") : text("start");
+            int centerY = page.height() / 2;
+            BrowserChrome.chip(graphics, new Bounds(panelWidth / 2 - 21, centerY - 33, 42, 42), colours.card());
+            BrowserChrome.icon(graphics, failed ? Icon.ALERT : Icon.GLOBE, panelWidth / 2 - 12, centerY - 24, 24, colours.text());
+            drawCentered(graphics, label, centerY + 20, colours.text());
         }
-        if (state.loading()) graphics.fill(0, page.y(), panelWidth, page.y() + 1, phone.theme().primary().focus());
-        int left = address.getX() - 5;
-        int right = address.getRight() + 5;
-        graphics.fill(left, address.getY(), right, address.getBottom(), colours.card());
+
+        if (fullscreen) return;
+
+        int divider = state.loading() ? phone.theme().primary().focus() : colours.subdued();
+        graphics.fill(0, page.bottom(), panelWidth, page.bottom() + 1, divider);
+        BrowserChrome.chip(graphics, navigation, colours.card());
         if (address.isFocused() || invalidAddress) {
-            graphics.renderOutline(left, address.getY(), right - left, address.getHeight(),
-                    invalidAddress ? 0xFFE78376 : phone.theme().primary().focus());
+            int outline = invalidAddress ? 0xFFE78376 : phone.theme().primary().focus();
+            BrowserChrome.chip(graphics, addressPill, outline);
+            BrowserChrome.chip(graphics, new Bounds(addressPill.x() + 1, addressPill.y() + 1,
+                    addressPill.width() - 2, addressPill.height() - 2), colours.card());
+        } else {
+            BrowserChrome.chip(graphics, addressPill, colours.card());
         }
+        BrowserChrome.icon(graphics, invalidAddress ? Icon.ALERT : Icon.GLOBE,
+                addressPill.x() + 7, addressPill.y() + 6, 13, colours.mutedText());
+        addressAction.setMessage(text(shouldNavigate() ? "go" : "reload"));
+        addressAction.active = shouldNavigate() || !blank;
         super.render(graphics, mouseX, mouseY, delta);
         if (invalidAddress) {
-            graphics.fill(0, page.y(), panelWidth, page.y() + 18, colours.background());
-            graphics.drawCenteredString(font, text("invalid"), panelWidth / 2, page.y() + 5, colours.text());
+            var label = text("invalid");
+            int noticeWidth = Math.min(panelWidth - 12, uiFont.width(label) + 22);
+            BrowserChrome.chip(graphics, new Bounds((panelWidth - noticeWidth) / 2, page.bottom() - 28, noticeWidth, 23), colours.card());
+            drawCentered(graphics, label, page.bottom() - 22, colours.text());
         }
     }
 
-    private Button addButton(String label, String action, int x, int y, int w, Runnable handler) {
-        var name = text(action);
-        var button = new Button(x, y, w, 19, Component.literal(label), ignored -> handler.run(), ignored -> name.copy()) {
+    private Button addButton(String name, int x, int y, Runnable handler) {
+        var button = new Button(x, y, TOOL, TOOL, text(name), ignored -> handler.run(), Supplier::get) {
             @Override
             protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-                var colours = phone.theme().content();
-                graphics.fill(getX(), getY(), getRight(), getBottom(), isHoveredOrFocused() ? colours.subdued() : colours.card());
-                if (isFocused()) {
-                    graphics.renderOutline(getX(), getY(), getWidth(), getHeight(), phone.theme().primary().focus());
+                var theme = phone.theme();
+                var colours = theme.content();
+                boolean primary = this == addressAction && shouldNavigate();
+                var bounds = new Bounds(getX() + 1, getY() + 1, TOOL - 2, TOOL - 2);
+                if (isFocused()) BrowserChrome.chip(graphics, bounds, theme.primary().focus());
+                if (primary || active && isHoveredOrFocused()) {
+                    int fill = primary ? (isHovered() ? theme.primary().hover() : theme.primary().fill()) : colours.subdued();
+                    BrowserChrome.chip(graphics, isFocused() ? new Bounds(bounds.x() + 1, bounds.y() + 1,
+                            bounds.width() - 2, bounds.height() - 2) : bounds, fill);
                 }
-                graphics.drawCenteredString(font, getMessage(), getX() + getWidth() / 2, getY() + 5,
-                        active ? colours.text() : colours.mutedText());
+                var icon = this == back ? Icon.BACK : this == forward ? Icon.FORWARD : primary ? Icon.GO : Icon.RELOAD;
+                int ink = !active ? colours.mutedText() & 0x66FFFFFF : primary ? theme.primary().text() : colours.text();
+                BrowserChrome.icon(graphics, icon, getX() + 5, getY() + 5, 15, ink);
             }
         };
         return addRenderableWidget(button);
+    }
+
+    private void addHomeButton() {
+        addRenderableWidget(new Button(panelWidth / 2 - 30, panelHeight - FOOTER, 60, FOOTER, text("close"),
+                ignored -> leave(), Supplier::get) {
+            @Override
+            protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+                var theme = phone.theme();
+                int colour = isHoveredOrFocused() ? theme.primary().focus() : theme.content().mutedText();
+                graphics.fill(panelWidth / 2 - 20, panelHeight - 7, panelWidth / 2 + 20, panelHeight - 5, colour);
+            }
+        });
+    }
+
+    private void drawAddress(GuiGraphics graphics, int foreground, int muted) {
+        var value = address.getValue();
+        String host = !shownAddress.isEmpty() && shownAddress.equals(value) ? URI.create(shownAddress).getHost() : null;
+        String label = value.isEmpty() ? text("address").getString() : host == null ? value : host;
+        int width = address.getWidth();
+        if (uiFont.width(label) > width) label = uiFont.plainSubstrByWidth(label, width - uiFont.width("…")) + "…";
+        graphics.drawString(uiFont, label, address.getX(), address.getY() + ADDRESS_TEXT_Y, value.isEmpty() ? muted : foreground, false);
+    }
+
+    private void drawCentered(GuiGraphics graphics, Component label, int y, int colour) {
+        graphics.drawString(uiFont, label, (panelWidth - uiFont.width(label)) / 2, y, colour, false);
+    }
+
+    private boolean shouldNavigate() {
+        return address.isFocused() || !address.getValue().equals(shownAddress);
     }
 
     private void navigate() {
@@ -181,16 +260,31 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
             return;
         }
         invalidAddress = false;
+        setAddress(url);
+        focusPage();
+    }
+
+    private void reloadOrNavigate() {
+        if (shouldNavigate()) {
+            navigate();
+        } else {
+            invalidAddress = false;
+            tab.surface.reload();
+        }
+    }
+
+    private void navigateHistory(boolean forwards) {
+        setAddress(shownAddress);
+        invalidAddress = false;
+        if (forwards) tab.surface.goForward();
+        else tab.surface.goBack();
+    }
+
+    private void setAddress(String url) {
         shownAddress = url;
         address.setValue(url);
         address.setCursorPosition(0);
         address.setHighlightPos(0);
-        focusPage();
-    }
-
-    private void reload() {
-        invalidAddress = false;
-        tab.surface.reload();
     }
 
     private void focusAddress() {
@@ -217,10 +311,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
         var state = tab.surface.webState();
         String current = displayAddress(state.url());
         if (!address.isFocused() && !state.loading() && !current.equals(shownAddress)) {
-            shownAddress = current;
-            address.setValue(current);
-            address.setCursorPosition(0);
-            address.setHighlightPos(0);
+            setAddress(current);
         }
     }
 
@@ -254,8 +345,12 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override
     public boolean mouseClicked(double x, double y, int button) {
         var position = point(x, y);
-        if (button == 0 && home(position)) {
-            leave();
+        if (!fullscreen && button == 0 && addressPill.contains(position.x, position.y) && position.x < addressAction.getX()
+                && (!address.isFocused() || position.x < address.getX() || position.x >= address.getRight())) {
+            boolean select = !address.isFocused();
+            focusAddress();
+            if (select) selectAddress();
+            invalidAddress = false;
             return true;
         }
         if (page.contains(position.x, position.y) && tab.surface.ready()
@@ -266,6 +361,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
             sendMouse(MouseEvent.MOUSE_PRESSED, position, MouseEvent.BUTTON1, InputEvent.BUTTON1_DOWN_MASK);
             return true;
         }
+        if (fullscreen) return false;
         tab.surface.focus(false);
         pageFocused = false;
         boolean consumed = super.mouseClicked(position.x, position.y, button);
@@ -300,7 +396,8 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         var pos = point(x, y);
         if (!page.contains(pos.x, pos.y) || vertical == 0) return false;
-        wheelRemainder -= vertical;
+        // The bundled JCEF uses wheel rotation × 3 as the signed CEF pixel delta.
+        wheelRemainder += vertical * WHEEL_UNITS_PER_NOTCH;
         int steps = (int) wheelRemainder;
         if (steps != 0) {
             wheelRemainder -= steps;
@@ -312,40 +409,41 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (key == GLFW.GLFW_KEY_ESCAPE) {
-            onClose();
+            if (tab.surface.isFullscreen()) tab.surface.exitFullscreen();
+            else onClose();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_L && (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0) {
+        if (!fullscreen && key == GLFW.GLFW_KEY_L && (modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0) {
             focusAddress();
-            address.setCursorPosition(address.getValue().length());
-            address.setHighlightPos(0);
+            selectAddress();
             return true;
         }
         if (address.isFocused() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
             navigate();
             return true;
         }
-        if (!pageFocused) return super.keyPressed(key, scanCode, modifiers);
+        if (!pageFocused && !fullscreen) return super.keyPressed(key, scanCode, modifiers);
         BrowserInput.key(tab.surface, key, modifiers, true);
         return true;
     }
 
     @Override
     public boolean keyReleased(int key, int scanCode, int modifiers) {
-        if (!pageFocused) return super.keyReleased(key, scanCode, modifiers);
+        if (!pageFocused && !fullscreen) return super.keyReleased(key, scanCode, modifiers);
         BrowserInput.key(tab.surface, key, modifiers, false);
         return true;
     }
 
     @Override
     public boolean charTyped(char character, int modifiers) {
-        if (!pageFocused) return super.charTyped(character, modifiers);
+        if (!pageFocused && !fullscreen) return super.charTyped(character, modifiers);
         tab.surface.key(KeyEvent.KEY_TYPED, KeyEvent.VK_UNDEFINED, character, BrowserInput.modifiers(modifiers));
         return true;
     }
 
-    private boolean home(Point position) {
-        return position.y >= page.bottom() && position.y < panelHeight && Math.abs(position.x - panelWidth / 2.0) < 32;
+    private void selectAddress() {
+        address.setCursorPosition(address.getValue().length());
+        address.setHighlightPos(0);
     }
 
     private void sendMouse(int action, Point pos, int button, int flags) {

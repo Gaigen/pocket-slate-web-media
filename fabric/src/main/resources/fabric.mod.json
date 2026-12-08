@@ -8,10 +8,11 @@
   "entrypoints": {
     "pocket_slate:phone_apps": ["com.pocketslate.browser.BrowserModule"]
   },
+  "mixins": ["pocket_slate_browser.mixins.json"],
   "depends": {
     "minecraft": "~1.21.1",
     "java": ">=21",
     "retroconsole_media": ">=0.1.0-chromium.24",
-    "retroconsole_web": ">=0.1.0-probe.9"
+    "retroconsole_web": ">=0.1.0-probe.10"
   }
 }

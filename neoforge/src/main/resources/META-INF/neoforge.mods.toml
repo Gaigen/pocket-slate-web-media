@@ -21,13 +21,13 @@ side="CLIENT"
 [[dependencies.pocket_slate_browser]]
 modId="retroconsole_media"
 type="required"
-versionRange="[0.1.0-chromium.24,)"
+versionRange="[0.1.0-chromium.25,)"
 ordering="AFTER"
 side="CLIENT"
 
 [[dependencies.pocket_slate_browser]]
 modId="retroconsole_web"
 type="required"
-versionRange="[0.1.0-probe.10,)"
+versionRange="[0.1.0-probe.11,)"
 ordering="AFTER"
 side="CLIENT"

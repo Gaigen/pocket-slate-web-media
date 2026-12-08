@@ -4,7 +4,7 @@
       "type": "ttf",
       "file": "pocket_slate_browser:inter.ttf",
       "size": 11,
-      "oversample": 2
+      "oversample": 6
     },
     { "type": "reference", "id": "minecraft:default" }
   ]

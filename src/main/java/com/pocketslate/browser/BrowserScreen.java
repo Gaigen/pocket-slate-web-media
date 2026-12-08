@@ -32,6 +32,8 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     private static final int FOOTER = 14;
     private static final int EDGE = 8;
     private static final int WHEEL_UNITS_PER_NOTCH = 36;
+    private static final int MAX_EXPANDED_SCALE = 4;
+    private static final int HELD_CANVAS_SCALE = 2;
 
     private final BrowserApp owner;
     private final BrowserApp.Tab tab;
@@ -114,14 +116,12 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     private void layoutPage(boolean expand) {
         fullscreen = expand;
         page = new Bounds(0, 0, panelWidth, expand ? panelHeight : addressPill.y() - 5);
-        int pixelWidth = wide ? 740 : 448;
-        tab.resize(pixelWidth, (int) Math.clamp(Math.round(pixelWidth * page.height() / (double) page.width()), 48, 1500));
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         var point = point(mouseX, mouseY);
-        paint(graphics, mark(point.x), mark(point.y), delta);
+        paint(graphics, mark(point.x), mark(point.y), delta, !handheld);
         if (!handheld && phone.window().drawLauncher(graphics, width, height)) tab.canvas.draw(graphics, window);
     }
 
@@ -130,21 +130,35 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
             clearWidgets();
             configurePanel(landscape, null);
         }
-        paint(graphics, -10000, -10000, 0);
+        paint(graphics, -10000, -10000, 0, false);
     }
 
     float aspect() {
         return (float) panelWidth / panelHeight;
     }
 
-    private void paint(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    private void paint(GuiGraphics graphics, int mouseX, int mouseY, float delta, boolean expanded) {
         boolean expand = tab.surface.isFullscreen();
         if (fullscreen != expand) {
             if (expand) setFocused(null);
             layoutPage(expand);
         }
+        int pixelWidth = panelWidth * HELD_CANVAS_SCALE;
+        int pixelHeight = panelHeight * HELD_CANVAS_SCALE;
+        int webWidth = wide ? 740 : 448;
+        int webHeight = (int) Math.clamp(Math.round(webWidth * page.height() / (double) page.width()), 48, 1500);
+        int deviceScale = 1;
+        if (expanded) {
+            double guiScale = minecraft.getWindow().getGuiScale();
+            pixelWidth = Math.max(1, (int) Math.round(window.width() * guiScale));
+            pixelHeight = Math.max(1, (int) Math.round(window.height() * guiScale));
+            double pagePixels = pixelHeight * (double) page.height() / panelHeight;
+            deviceScale = Math.clamp((int) Math.ceil(Math.max((double) pixelWidth / webWidth, pagePixels / webHeight)),
+                    1, MAX_EXPANDED_SCALE);
+        }
+        tab.resize(webWidth, webHeight, deviceScale);
         syncAddress();
-        tab.canvas.render(minecraft, graphics, panelWidth, panelHeight,
+        tab.canvas.render(minecraft, graphics, panelWidth, panelHeight, pixelWidth, pixelHeight,
                 target -> renderContents(target, mouseX, mouseY, delta));
     }
 

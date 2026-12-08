@@ -110,10 +110,10 @@ final class BrowserApp implements PhoneHeldApp {
                     && (matches(player.getMainHandItem()) || matches(player.getOffhandItem()));
         }
 
-        void resize(int width, int height) {
+        void resize(int width, int height, int deviceScale) {
             this.width = width;
             this.height = height;
-            surface.resizeWeb(width, height);
+            surface.resizeWeb(width, height, deviceScale);
         }
 
         int webX(double fraction) { return (int) Math.floor(fraction * width); }

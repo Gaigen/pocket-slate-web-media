@@ -8,7 +8,7 @@ The page, cookies, and address history belong to the temporary local tab. Nearby
 
 ## Build
 
-Use Java 21. Build Pocket Slate `0.1.0-chromium.24` and Inlay Web `0.1.0-probe.10` in sibling checkouts before running the wrapper.
+Use Java 21. Build Pocket Slate `0.1.0-chromium.25` and Inlay Web `0.1.0-probe.11` in sibling checkouts before running the wrapper.
 
 ```powershell
 .\gradlew.bat :fabric:remapJar :neoforge:jar

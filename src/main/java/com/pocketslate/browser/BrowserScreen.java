@@ -52,6 +52,7 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     private int panelWidth;
     private int panelHeight;
     private boolean wide;
+    private boolean expandedLayout;
     private boolean fullscreen;
     private String shownAddress;
     private boolean invalidAddress;
@@ -73,15 +74,17 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
         var previousAddress = address != null && address.isFocused() ? address.getValue() : null;
         window = phone.window().glass(width, height);
         if (uiFont == null) uiFont = BrowserChrome.font(font);
-        configurePanel(phone.orientation() == PhoneOrientation.LANDSCAPE, previousAddress);
+        configurePanel(phone.orientation() == PhoneOrientation.LANDSCAPE, !handheld, previousAddress);
         if (shownAddress.isEmpty()) focusAddress();
         tab.view = this;
     }
 
-    private void configurePanel(boolean wide, String previousAddress) {
+    private void configurePanel(boolean wide, boolean expanded, String previousAddress) {
         this.wide = wide;
-        panelWidth = wide ? 356 : 224;
+        expandedLayout = expanded;
         panelHeight = wide ? 198 : 402;
+        panelWidth = wide ? 356 : 224;
+        if (expanded) panelWidth = Math.round((float) panelHeight * window.width() / window.height());
         int toolbarY = panelHeight - FOOTER - TOOL - 5;
         navigation = new Bounds(EDGE, toolbarY, TOOL * 2, TOOL);
         int addressX = navigation.right() + 6;
@@ -126,9 +129,9 @@ final class BrowserScreen extends Screen implements PhoneOverlayScreen, PhoneSha
     }
 
     void renderHeld(GuiGraphics graphics, boolean landscape) {
-        if (wide != landscape) {
+        if (expandedLayout || wide != landscape) {
             clearWidgets();
-            configurePanel(landscape, null);
+            configurePanel(landscape, false, null);
         }
         paint(graphics, -10000, -10000, 0, false);
     }

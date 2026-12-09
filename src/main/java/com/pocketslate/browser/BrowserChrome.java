@@ -11,6 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 final class BrowserChrome {
     private static final ResourceLocation FONT = sprite("ui");
     private static final ResourceLocation CHIP = sprite("chip");
+    private static final ResourceLocation GLOBE = sprite("textures/gui/globe.png");
+    private static final int GLOBE_SIZE = 96;
 
     private BrowserChrome() {}
 
@@ -20,19 +22,23 @@ final class BrowserChrome {
     }
 
     static void chip(GuiGraphics graphics, Bounds bounds, int colour) {
-        tint(graphics, CHIP, bounds.x(), bounds.y(), bounds.width(), bounds.height(), colour);
+        tint(colour, () -> graphics.blitSprite(CHIP, bounds.x(), bounds.y(), bounds.width(), bounds.height()));
     }
 
     static void icon(GuiGraphics graphics, Icon icon, int x, int y, int size, int colour) {
-        tint(graphics, icon.sprite, x, y, size, size, colour);
+        if (icon == Icon.GLOBE) {
+            tint(colour, () -> graphics.blit(GLOBE, x, y, size, size, 0, 0, GLOBE_SIZE, GLOBE_SIZE, GLOBE_SIZE, GLOBE_SIZE));
+        } else {
+            tint(colour, () -> graphics.blitSprite(icon.sprite, x, y, size, size));
+        }
     }
 
-    private static void tint(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int w, int h, int colour) {
+    private static void tint(int colour, Runnable draw) {
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor((colour >> 16 & 255) / 255f, (colour >> 8 & 255) / 255f, (colour & 255) / 255f,
                 (colour >>> 24) / 255f);
         try {
-            graphics.blitSprite(sprite, x, y, w, h);
+            draw.run();
         } finally {
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.disableBlend();

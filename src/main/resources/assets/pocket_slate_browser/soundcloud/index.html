@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://i1.sndcdn.com; frame-src https://w.soundcloud.com; base-uri 'none'; form-action 'none'">
+  <title>SoundCloud</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="app-bar">
+    <button class="icon-button" id="back" hidden><span class="chevron"></span></button>
+    <div class="brand"><img src="soundcloud.png" alt=""> <strong>SoundCloud</strong></div>
+    <button class="add-button" id="add"><span class="plus">+</span> <span data-label="add"></span></button>
+    <button class="icon-button" id="minimize"><span class="minimize-mark" aria-hidden="true"></span></button>
+  </header>
+
+  <main id="library-view" class="view">
+    <section class="feature" id="feature">
+      <div class="feature-art" aria-hidden="true"><img src="soundcloud.png" alt=""></div>
+      <div class="feature-copy">
+        <h1 id="feature-title"></h1>
+        <p id="feature-caption"></p>
+        <button id="feature-action" class="primary"></button>
+      </div>
+    </section>
+    <section class="collection">
+      <div class="collection-heading">
+        <h2 data-label="library"></h2>
+        <input type="search" id="search" maxlength="160" autocomplete="off" spellcheck="false">
+      </div>
+      <nav class="tabs">
+        <button id="saved-tab" type="button" aria-pressed="true" data-label="saved"></button>
+        <button id="recent-tab" type="button" aria-pressed="false" data-label="recent"></button>
+      </nav>
+      <div id="entries"></div>
+      <p class="empty" id="empty"></p>
+    </section>
+  </main>
+
+  <main id="player-view" class="view" hidden>
+    <section class="player-main">
+      <div class="cover" id="cover">
+        <img id="artwork" alt="" hidden>
+        <img src="soundcloud.png" class="placeholder" id="cover-placeholder" alt="">
+      </div>
+      <div class="track-meta">
+        <div class="track-copy">
+          <h1 id="track-title"></h1>
+          <p id="track-author"></p>
+        </div>
+        <button id="save" class="icon-button save-button" aria-pressed="false"><span aria-hidden="true">♡</span></button>
+      </div>
+      <div class="seek">
+        <input class="slider" id="seek" type="range" min="0" max="0" value="0" disabled>
+        <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+      </div>
+      <div class="transport">
+        <button id="previous" class="icon-button skip" disabled><span aria-hidden="true"></span></button>
+        <button id="play" class="primary big-play" disabled><span class="play-icon" aria-hidden="true"></span></button>
+        <button id="next" class="icon-button skip next" disabled><span aria-hidden="true"></span></button>
+      </div>
+      <div class="volume">
+        <label for="volume" data-label="volume"></label>
+        <input class="slider" id="volume" type="range" min="0" max="100" step="1" value="100">
+        <output for="volume" id="volume-value" aria-hidden="true">100%</output>
+      </div>
+      <p id="player-status" class="status" role="status"></p>
+    </section>
+    <section class="player-side">
+      <div id="queue-section" hidden>
+        <h2 data-label="queue"></h2>
+        <div id="queue"></div>
+      </div>
+      <details id="provider" hidden>
+        <summary data-label="provider"></summary>
+        <div id="widget-slot"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="mini" id="mini" hidden>
+      <button id="mini-track" class="mini-track">
+        <span class="thumb"><img src="soundcloud.png" alt="" id="mini-artwork"></span>
+        <span class="row-copy"><strong id="mini-title"></strong><small id="mini-author"></small></span>
+      </button>
+      <button id="mini-play" class="icon-button" disabled><span class="play-icon" aria-hidden="true"></span></button>
+    </div>
+    <div class="home-bar" aria-hidden="true"></div>
+  </footer>
+
+  <dialog id="import">
+    <form id="import-form">
+      <div class="dialog-heading">
+        <h2 data-label="add"></h2>
+        <button type="button" class="icon-button" id="cancel"><span aria-hidden="true">×</span></button>
+      </div>
+      <label data-label="importHint" for="link"></label>
+      <input id="link" type="text" maxlength="2048" placeholder="https://soundcloud.com/…" autocomplete="off" spellcheck="false" required>
+      <p class="error" id="import-error" role="status" hidden></p>
+      <button class="primary" data-label="open"></button>
+    </form>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>

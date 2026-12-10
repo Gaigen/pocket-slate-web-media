@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{NONCE}}'; style-src 'nonce-{{NONCE}}'; font-src data:; img-src data: https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com; media-src blob: https://*.googlevideo.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>pocket slate · YouTube</title>
+  <style nonce="{{NONCE}}">@font-face { font-family: Slate; src: url(data:font/ttf;base64,{{FONT}}); font-weight: 100 900; font-display: swap; }
+{{STYLE}}</style>
+</head>
+<body>
+  <header class="app-bar">
+    <button class="icon" id="back" type="button" hidden><span class="back-mark" aria-hidden="true"></span></button>
+    <div class="brand" id="app-brand"><img src="data:image/png;base64,{{ICON}}" alt=""><strong>YouTube</strong></div>
+    <div class="watch-title" id="watch-title" hidden>
+      <h1 id="video-title"></h1>
+      <button type="button" id="video-author" disabled></button>
+    </div>
+    <div class="watch-tools" id="watch-tools" hidden>
+      <details class="quality" id="quality" hidden>
+        <summary id="quality-toggle"></summary>
+        <div class="quality-list" id="quality-list"></div>
+      </details>
+      <span class="quality-fixed" id="quality-fixed" hidden></span>
+      <details class="quality" id="audio" hidden>
+        <summary id="audio-toggle"></summary>
+        <div class="quality-list" id="audio-list"></div>
+      </details>
+      <button type="button" id="save" class="icon" aria-pressed="false"><span aria-hidden="true">♡</span></button>
+      <button type="button" id="open-youtube" class="icon"><span class="external-mark" aria-hidden="true"></span></button>
+    </div>
+    <button class="icon" id="minimize" type="button"><span class="minimize-mark" aria-hidden="true"></span></button>
+  </header>
+
+  <main class="view" id="library">
+    <div class="library-header">
+      <form id="open-video" role="search">
+        <label class="sr-only" for="video-link" data-label="searchHint"></label>
+        <div class="search-field">
+          <span class="search-mark" aria-hidden="true"></span>
+          <input id="video-link" type="text" autocomplete="off" spellcheck="false" maxlength="2048" required>
+          <button type="button" class="clear-search" id="clear-search" hidden>×</button>
+        </div>
+        <button type="submit" class="primary" data-label="search"></button>
+      </form>
+      <p class="notice" role="status" id="link-error" hidden></p>
+      <nav class="tabs">
+        <button type="button" id="home" aria-pressed="true" data-label="home"></button>
+        <button type="button" id="shorts" aria-pressed="false" data-label="shortsTab"></button>
+        <button type="button" id="recent" aria-pressed="false" data-label="recent"></button>
+        <button type="button" id="saved" aria-pressed="false" data-label="saved"></button>
+      </nav>
+    </div>
+    <section class="playback-setup" id="playback-setup" hidden>
+      <p id="playback-setup-message" role="status"></p>
+      <progress id="playback-setup-progress" hidden></progress>
+      <button type="button" class="primary" id="prepare-playback" data-label="preparePlayback" hidden></button>
+    </section>
+    <section class="library-list" id="resume-section" hidden>
+      <h2 data-label="resume"></h2>
+      <div id="resume-entry"></div>
+    </section>
+    <section class="library-list" id="channel-results" hidden>
+      <h2 data-label="channels"></h2>
+      <div id="channels"></div>
+    </section>
+    <section class="channel-head" id="channel-head" hidden>
+      <div id="channel-avatar"></div>
+      <div class="entry-copy">
+        <h1 id="channel-name"></h1>
+        <p id="channel-handle" hidden></p>
+      </div>
+    </section>
+    <nav class="tabs" id="channel-tabs" hidden aria-label="Channel">
+      <button type="button" id="channel-videos" aria-pressed="true" data-label="channelVideos"></button>
+      <button type="button" id="channel-shorts" aria-pressed="false" data-label="shortsTab"></button>
+    </nav>
+    <section class="library-list" id="search-shorts" hidden>
+      <h2 data-label="shortsTab"></h2>
+      <div id="short-entries"></div>
+    </section>
+    <section class="library-list">
+      <h2 id="library-title"></h2>
+      <p class="notice" role="status" id="empty" hidden></p>
+      <div id="entries"></div>
+      <button type="button" id="search-web" data-label="searchWeb" hidden></button>
+      <button type="button" id="channel-web" data-label="channelWeb" hidden></button>
+    </section>
+  </main>
+
+  <main class="view" id="watch" hidden>
+    <div class="player" id="player"></div>
+    <nav id="short-navigation" hidden>
+      <button class="icon" type="button" id="previous-short"><span class="short-arrow" aria-hidden="true"></span></button>
+      <button class="icon" type="button" id="next-short"><span class="short-arrow" aria-hidden="true"></span></button>
+    </nav>
+    <div class="player-notice" id="player-notice" hidden>
+      <p class="notice" role="status" id="player-status" hidden></p>
+      <div class="recovery-actions" id="recovery-actions" hidden>
+        <button type="button" id="retry" data-label="retry" hidden></button>
+        <button type="button" id="open-youtube-from-error" data-label="onYoutube"></button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer"><button type="button" id="phone-home"><span class="home-bar" aria-hidden="true"></span></button></footer>
+  <p class="toast" id="toast" role="status" hidden></p>
+  <script nonce="{{NONCE}}">{{SHAKA}}</script>
+  <script nonce="{{NONCE}}">{{SCRIPT}}</script>
+</body>
+</html>

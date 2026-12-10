@@ -4,3 +4,11 @@ run/
 runs/
 .idea/
 *.iml
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
+*.log
+.env
+.env.*
+!.env.example
+*.local.properties

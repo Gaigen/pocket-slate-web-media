@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{{NONCE}}'; style-src 'nonce-{{NONCE}}'; font-src data:; img-src data:; frame-src https://www.tiktok.com; base-uri 'none'; form-action 'none'">
+  <title>Pocket Slate · TikTok</title>
+  <style nonce="{{NONCE}}">@font-face { font-family: Slate; src: url(data:font/ttf;base64,{{FONT}}); font-weight: 100 900; font-display: swap; }
+{{STYLE}}</style>
+</head>
+<body>
+  <header class="app-bar">
+    <button class="icon" id="back" type="button" hidden><span class="chevron left" aria-hidden="true"></span></button>
+    <div class="brand"><img src="data:image/png;base64,{{ICON}}" alt=""><strong>TikTok</strong></div>
+    <div class="clip-copy" id="now-playing" hidden><strong id="clip-title"></strong><small id="clip-author"></small></div>
+    <nav class="steps" id="clip-steps" hidden>
+      <button class="icon" type="button" id="previous"><span class="chevron up" aria-hidden="true"></span></button>
+      <button class="icon" type="button" id="next"><span class="chevron down" aria-hidden="true"></span></button>
+    </nav>
+    <button class="icon" id="favorite" type="button" aria-pressed="false" hidden>♡</button>
+    <button class="icon" id="minimize" type="button"><span class="minus" aria-hidden="true"></span></button>
+  </header>
+
+  <main id="library">
+    <form id="open-clip">
+      <label class="sr-only" for="clip-link" data-label="hint"></label>
+      <input id="clip-link" type="text" autocomplete="off" spellcheck="false" maxlength="2048" required>
+      <button class="primary" type="submit" data-label="search"></button>
+    </form>
+    <p class="notice" id="link-status" role="status" hidden></p>
+    <nav class="tabs">
+      <button type="button" id="feed" data-label="feed" aria-pressed="true"></button>
+      <button type="button" id="recent" data-label="recent" aria-pressed="false"></button>
+      <button type="button" id="saved" data-label="saved" aria-pressed="false"></button>
+    </nav>
+    <div class="feed-actions">
+      <button type="button" id="discover" data-label="discover"></button>
+      <button type="button" id="play-feed" data-label="playFeed" hidden></button>
+    </div>
+    <div id="entries"></div>
+    <div class="empty" id="empty">
+      <span class="empty-icon" aria-hidden="true">♫</span>
+      <h1 id="empty-title"></h1>
+      <p id="empty-body"></p>
+    </div>
+  </main>
+
+  <main id="watch" hidden>
+    <div id="stage">
+      <div id="player"></div>
+      <div id="gestures" hidden></div>
+      <div id="player-notice" hidden>
+        <p id="player-status" role="status"></p>
+        <div class="actions">
+          <button type="button" id="retry" data-label="retry" hidden></button>
+          <button type="button" id="open-web" data-label="onTikTok" hidden></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer><button type="button" id="phone-home"><span aria-hidden="true"></span></button></footer>
+  <script nonce="{{NONCE}}">{{SCRIPT}}</script>
+</body>
+</html>

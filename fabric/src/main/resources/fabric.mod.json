@@ -2,8 +2,9 @@
   "schemaVersion": 1,
   "id": "pocket_slate_browser",
   "version": "${version}",
-  "name": "Pocket Slate Browser",
-  "description": "A private web browser for the Pocket Slate phone.",
+  "name": "Pocket Slate Web & Media",
+  "description": "An HTTPS browser, YouTube, SoundCloud and TikTok for Pocket Slate.",
+  "authors": ["Gaigen"],
   "environment": "client",
   "entrypoints": {
     "pocket_slate:phone_apps": ["com.pocketslate.browser.BrowserModule"]
@@ -12,7 +13,7 @@
   "depends": {
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "retroconsole_media": ">=0.1.0-chromium.25",
-    "retroconsole_web": ">=0.1.0-probe.11"
+    "retroconsole_media": ">=${phoneVersion}",
+    "retroconsole_web": ">=${webVersion}"
   }
 }

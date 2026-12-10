@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "pocket_slate_browser:inter-held.ttf",
+      "size": 12,
+      "oversample": 6
+    },
+    { "type": "reference", "id": "minecraft:default" }
+  ]
+}

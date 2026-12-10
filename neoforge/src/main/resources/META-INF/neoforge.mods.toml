@@ -5,8 +5,9 @@ license="All Rights Reserved"
 [[mods]]
 modId="pocket_slate_browser"
 version="${version}"
-displayName="Pocket Slate Browser"
-description="A private web browser for the Pocket Slate phone."
+displayName="Pocket Slate Web & Media"
+description="An HTTPS browser, YouTube, SoundCloud and TikTok for Pocket Slate."
+authors="Gaigen"
 displayTest="IGNORE_ALL_VERSION"
 
 [[mixins]]
@@ -21,13 +22,13 @@ side="CLIENT"
 [[dependencies.pocket_slate_browser]]
 modId="retroconsole_media"
 type="required"
-versionRange="[0.1.0-chromium.25,)"
+versionRange="[${phoneVersion},)"
 ordering="AFTER"
 side="CLIENT"
 
 [[dependencies.pocket_slate_browser]]
 modId="retroconsole_web"
 type="required"
-versionRange="[0.1.0-probe.11,)"
+versionRange="[${webVersion},)"
 ordering="AFTER"
 side="CLIENT"

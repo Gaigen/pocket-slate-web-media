@@ -1,10 +1,10 @@
 package com.pocketslate.browser;
 
-import com.retroconsolemedia.PhoneItem;
 import com.retroconsolemedia.api.client.PhoneAppCanvas;
 import com.retroconsolemedia.api.client.PhoneAppContext;
+import com.retroconsolemedia.api.client.PhoneHandset;
 import com.retroconsolemedia.api.client.PhoneHeldApp;
-import com.retroconsolemedia.client.PhoneOverlayScreen;
+import com.retroconsolemedia.api.client.PhoneOrientation;
 import com.retroconsoleweb.BrowserSurface;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,18 +12,26 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.UUID;
+import java.util.function.Function;
 
 /** Owns one private tab while the player holds the handset that opened it. */
 final class BrowserApp implements PhoneHeldApp {
     private Tab active;
+    private BrowserProfile profile;
+
+    BrowserProfile profile(Minecraft minecraft) {
+        if (profile == null) {
+            profile = new BrowserProfile(minecraft.gameDirectory.toPath().resolve("config"));
+        }
+        return profile;
+    }
 
     Screen open(PhoneAppContext context) {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         if (context.window() == null || player == null) return context.home();
         var stack = player.getItemInHand(context.hand());
-        if (!(stack.getItem() instanceof PhoneItem)) return context.home();
+        if (!PhoneHandset.isPhone(stack)) return context.home();
         if (!ownsDisplay(minecraft, stack)) {
             close(minecraft);
             active = new Tab(player, stack);
@@ -31,8 +39,18 @@ final class BrowserApp implements PhoneHeldApp {
         return screen(context);
     }
 
+    Screen openAddress(PhoneAppContext context, String address, Function<PhoneAppContext, Screen> returnToApp) {
+        var view = open(context);
+        if (!(view instanceof BrowserScreen) || !active.surface.navigate(address)) return null;
+        active.startPage = false;
+        active.requestedAddress = address;
+        active.navigationSource = null;
+        active.returnToApp = returnToApp;
+        return view;
+    }
+
     private BrowserScreen screen(PhoneAppContext context) {
-        boolean handheld = context.handheld() && PhoneOverlayScreen.canInteractWithHeldPhone(Minecraft.getInstance());
+        boolean handheld = context.handheld() && PhoneHandset.canInteractInHand(Minecraft.getInstance());
         return new BrowserScreen(this, active, context, handheld);
     }
 
@@ -73,7 +91,7 @@ final class BrowserApp implements PhoneHeldApp {
         var player = minecraft.player;
         var stack = active.matches(player.getMainHandItem()) ? player.getMainHandItem() : player.getOffhandItem();
         var graphics = new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource());
-        active.view.renderHeld(graphics, PhoneItem.isLandscape(stack));
+        active.view.renderHeld(graphics, PhoneHandset.orientation(stack) == PhoneOrientation.LANDSCAPE);
     }
 
     @Override
@@ -86,23 +104,29 @@ final class BrowserApp implements PhoneHeldApp {
 
     static final class Tab {
         private final LocalPlayer player;
-        private final ItemStack stack;
-        private final UUID handset;
-        final BrowserSurface surface = BrowserSurface.openWeb(384, 574);
+        private final PhoneHandset handset;
+        final BrowserSurface surface = BrowserSurface.openWeb(384, 574, true);
         final PhoneAppCanvas canvas = new PhoneAppCanvas();
         BrowserScreen view;
+        boolean startPage = true;
+        boolean fitPage;
+        BrowserStartPage.View startView = BrowserStartPage.View.HOME;
+        BrowserStartPage.Section startSection = BrowserStartPage.Section.BOOKMARKS;
+        String requestedAddress;
+        String navigationSource;
+        String lastVisit = "";
+        boolean waitingForVisitTitle;
+        Function<PhoneAppContext, Screen> returnToApp;
         private int width = 384;
         private int height = 574;
 
         Tab(LocalPlayer player, ItemStack stack) {
             this.player = player;
-            this.stack = stack;
-            this.handset = PhoneItem.handsetId(stack);
+            this.handset = new PhoneHandset(stack);
         }
 
         boolean matches(ItemStack candidate) {
-            return candidate.getItem() instanceof PhoneItem
-                    && (candidate == stack || handset != null && handset.equals(PhoneItem.handsetId(candidate)));
+            return handset.matches(candidate);
         }
 
         boolean holding(Minecraft minecraft) {

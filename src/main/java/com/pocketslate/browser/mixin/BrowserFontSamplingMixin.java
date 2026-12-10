@@ -13,7 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class BrowserFontSamplingMixin {
     @Inject(method = {"createForIntensityTexture", "createForColorTexture"}, at = @At("RETURN"), cancellable = true)
     private static void pocketSlateBrowser$smoothFont(ResourceLocation atlas, CallbackInfoReturnable<GlyphRenderTypes> callback) {
-        if (!atlas.getNamespace().equals(BrowserModule.MOD_ID) || !atlas.getPath().startsWith("ui/")) return;
+        String path = atlas.getPath();
+        if (!atlas.getNamespace().equals(BrowserModule.MOD_ID)
+                || !(path.startsWith("ui/") || path.startsWith("ui_held/"))) return;
         var types = callback.getReturnValue();
         callback.setReturnValue(new GlyphRenderTypes(
                 new BrowserFontRenderType(types.normal(), atlas),

@@ -29,8 +29,10 @@ subprojects {
     }
     tasks.named('processResources') {
         inputs.property 'version', project.version
+        inputs.property 'phoneVersion', min_phone_version
+        inputs.property 'webVersion', web_version
         filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
-            expand version: project.version
+            expand version: project.version, phoneVersion: min_phone_version, webVersion: web_version
         }
     }
 }
@@ -45,7 +47,7 @@ project(':fabric') {
         modCompileOnly modJar('webFabricJar', "../inlay-web/build/libs/inlay-web-${web_version}+${minecraft_version}-fabric.jar")
     }
     tasks.named('remapJar') {
-        archiveFileName = "pocket-slate-browser-${version}+${minecraft_version}-fabric.jar"
+        archiveFileName = "pocket-slate-web-media-${version}+${minecraft_version}-fabric.jar"
     }
 }
 
@@ -57,6 +59,6 @@ project(':neoforge') {
         compileOnly modJar('webNeoForgeJar', "../inlay-web/neoforge/build/libs/inlay-web-${web_version}+${minecraft_version}-neoforge.jar")
     }
     tasks.named('jar', Jar) {
-        archiveFileName = "pocket-slate-browser-${version}+${minecraft_version}-neoforge.jar"
+        archiveFileName = "pocket-slate-web-media-${version}+${minecraft_version}-neoforge.jar"
     }
 }

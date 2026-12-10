@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "pocket_slate_media_box",
+  "version": "${version}",
+  "name": "Pocket Slate Media Box",
+  "description": "Plays web video on nearby RetroConsole TVs.",
+  "authors": ["Gaigen"],
+  "entrypoints": {
+    "main": ["com.pocketslate.mediabox.fabric.MediaBoxFabric"],
+    "client": ["com.pocketslate.mediabox.fabric.MediaBoxFabricClient"]
+  },
+  "mixins": ["pocket_slate_media_box.mixins.json"],
+  "depends": {
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "retroconsole": ">=0.3.6"
+  },
+  "suggests": {
+    "retroconsole_web": ">=0.1.0-probe.20"
+  }
+}

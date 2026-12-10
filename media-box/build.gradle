@@ -1,0 +1,80 @@
+plugins {
+    id 'fabric-loom' version '1.15.5' apply false
+    id 'net.neoforged.gradle.userdev' version '7.1.9' apply false
+}
+
+def modJar = { String property, String relativePath ->
+    files(providers.gradleProperty(property).map { rootProject.file(it) }
+            .orElse(rootProject.file(relativePath)).map {
+        if (!it.isFile()) throw new GradleException("Missing ${it}. Build the dependency or pass -P${property}.")
+        it
+    })
+}
+
+// Reuse the phone's resolver without creating a split package when both mods are installed.
+def youtubeSources = layout.buildDirectory.dir('generated/youtube')
+def prepareYoutubeSources = tasks.register('prepareYoutubeSources', Sync) {
+    from('../src/main/java/com/pocketslate/browser') {
+        include 'YouTubeDash.java', 'YouTubeStream.java', 'YouTubeTools.java'
+        into 'com/pocketslate/mediabox/youtube'
+        filter { line -> line.replace('com.pocketslate.browser', 'com.pocketslate.mediabox.youtube') }
+    }
+    into youtubeSources
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    version = mod_version
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+
+    sourceSets.main.java.srcDir rootProject.file('src/main/java')
+    sourceSets.main.java.srcDir youtubeSources
+    sourceSets.main.resources.srcDir rootProject.file('src/main/resources')
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    tasks.named('compileJava') { dependsOn prepareYoutubeSources }
+    tasks.named('processResources') {
+        inputs.property 'version', project.version
+        from(rootProject.file('../src/main/resources/assets/pocket_slate_browser/youtube/shaka-player.js')) {
+            into 'assets/pocket_slate_media_box/player'
+        }
+        from(rootProject.file('../src/main/resources/META-INF/licenses/shaka-player-5.3.7.txt')) {
+            into 'META-INF/licenses'
+        }
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+            expand version: project.version
+        }
+    }
+}
+
+project(':fabric') {
+    apply plugin: 'fabric-loom'
+    dependencies {
+        minecraft "com.mojang:minecraft:${minecraft_version}"
+        mappings loom.officialMojangMappings()
+        modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+        modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.17+1.21.1'
+        modCompileOnly modJar('retroFabricJar', "../../retroconsole/fabric/build/libs/retroconsole-${retroconsole_version}+${minecraft_version}-fabric.jar")
+        modCompileOnly modJar('webFabricJar', "../../inlay-web/build/libs/inlay-web-${web_version}+${minecraft_version}-fabric.jar")
+    }
+    tasks.named('remapJar') {
+        archiveFileName = "pocket-slate-media-box-${version}+${minecraft_version}-fabric.jar"
+    }
+}
+
+project(':neoforge') {
+    apply plugin: 'net.neoforged.gradle.userdev'
+    dependencies {
+        implementation 'net.neoforged:neoforge:21.1.215'
+        compileOnly modJar('retroNeoForgeJar', "../../retroconsole/neoforge/build/libs/retroconsole-${retroconsole_version}+${minecraft_version}-neoforge.jar")
+        compileOnly modJar('webNeoForgeJar', "../../inlay-web/neoforge/build/libs/inlay-web-${web_version}+${minecraft_version}-neoforge.jar")
+    }
+    tasks.named('jar', Jar) {
+        archiveFileName = "pocket-slate-media-box-${version}+${minecraft_version}-neoforge.jar"
+    }
+}

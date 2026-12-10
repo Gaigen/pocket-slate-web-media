@@ -4,11 +4,11 @@ Pocket Slate Web & Media is a client add-on for Minecraft Java Edition 1.21.1. I
 
 ## Windows x64 quick start
 
-1. Install **Pocket Slate**, **Inlay Web** and **Pocket Slate Web & Media** for Minecraft **1.21.1** using your usual mod manager. Use **Java 21**. Fabric also requires Fabric API.
-2. Open the phone. Select **Download Chromium** once if this Inlay Web build offers a pinned download. The phone shows progress, verifies the download and opens after installation. Future openings use the Chromium installation in the game instance.
+1. Install **Pocket Slate**, **Inlay Web** (use `0.1.0-probe.23` for this beta) and **Pocket Slate Web & Media** for Minecraft **1.21.1** using your usual mod manager. Use **Java 21**. Fabric also requires Fabric API.
+2. Open the phone. Select **Download Chromium** once to download about **191 MB**. The phone shows progress, verifies the download and opens after installation. Future openings reuse the installed runtime.
 3. For YouTube, open **All Apps → YouTube** and select **Prepare playback** once. The addon downloads and verifies about **115 MB** of playback tools for that Minecraft profile. When **Playback tools are ready** appears, open a video from the home page or search.
 
-The Chromium download belongs to Inlay Web and also serves the phone interface. Pocket Slate Web & Media downloads its YouTube tools separately. This preview uses a local Chromium endpoint. A public download requires a release build with its corresponding notices and pinned URL. [Inlay Web runtime requirements](https://github.com/Gaigen/inlay-web#native-runtime-distribution)
+The Chromium download belongs to Inlay Web and also serves the phone interface. Pocket Slate Web & Media downloads its YouTube tools separately. The Windows x64 Chromium archive is hosted on GitHub Releases and includes the CEF, Chromium and JCEF notices. [Inlay Web Chromium archive](https://github.com/Gaigen/inlay-web-runtime/releases/tag/windows-x64-cef154.0.34-jcef17e805a.1)
 
 The browser addon and its tools run on each player's client. Dedicated-server setup for the base phone is covered by the [Pocket Slate README](https://github.com/Gaigen/pocket-slate#readme).
 
@@ -79,15 +79,17 @@ Use one argument per setting. The explicit arguments take precedence over manage
 | Download failed or checksum mismatch | Check that the Node.js and GitHub release downloads are reachable, then retry. The installer validates the complete files before enabling playback with them. |
 | Could not save the tools | Check available disk space and that the Minecraft profile's `config/` folder is writable. |
 | Search works but a video does not start | Recheck the tool and runtime requirements, then try another public video. A working search does not establish that the video service offers a compatible stream. |
-| Chromium fails to start | Check `logs/latest.log` for Chromium startup errors. With Minecraft closed, you can delete `inlay-web/runtime-downloaded/` to prepare the downloaded files again. If you supplied an optional runtime, check that it matches the JCEF version. |
+| Chromium fails to start | Check `logs/latest.log` for Chromium startup errors. With Minecraft closed, you can remove the managed runtime cache to prepare the downloaded files again. The cache is normally `inlay-web/runtime-downloaded/` in the instance, or `%LOCALAPPDATA%/InlayWeb/chromium/` for long instance paths on Windows. If you supplied an optional runtime, check that it matches the JCEF version. |
 
 For a useful bug report, include the loader, OS and CPU architecture, all three mod versions, the runtime type, the video URL if it is public, and the player error. Share only the matching error lines from `logs/latest.log`. Review log text for private paths or signed media URLs before sharing it.
 
 ## What was tested
 
-Clean Windows x64 profiles on Fabric Loader 0.20.1 and NeoForge 21.1.266 ran the Pocket Slate and Inlay Web JARs for Minecraft 1.21.1. On both loaders, the phone waited for confirmation, offered a retry after an induced HTTP 503, showed progress for the 185 MB Chromium download, and opened after verifying and installing the archive. Closing and reopening the phone reused the runtime. These checks used a loopback preview endpoint. Public HTTPS distribution and end-to-end Linux installation still need testing.
+On Windows x64, Fabric Loader 0.20.1 and NeoForge 21.1.266 downloaded the published archive over HTTPS in fresh Minecraft 1.21.1 profiles. Both waited for confirmation, showed progress, verified the archive, and opened the phone. Reopening reused the installed runtime. The Fabric check covered a long instance path using the shorter per-user Windows cache. An earlier loopback test also exercised retry after a temporary HTTP 503.
 
-A separate NeoForge media test checked the independent **Prepare playback** step. The YouTube tools folder was absent after the phone installed Chromium. Pressing the YouTube button downloaded and verified yt-dlp and Node.js, then Sintel played at 720p with audio.
+End-to-end installation on Linux is still unverified.
+
+On NeoForge, **Prepare playback** downloaded and verified about 115 MB of yt-dlp and Node.js after Chromium was installed. Restarting reused the tools. Sintel played from the beginning with picture and audio through 1:05.
 
 ## Network, files, and third-party software
 

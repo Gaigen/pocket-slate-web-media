@@ -118,5 +118,9 @@ jobs:
             echo "Release already exists for $RELEASE_TAG"
             exit 0
           fi
+          latest=--latest=false
+          if [[ "$PROJECT" == web-media ]]; then
+            latest=--latest
+          fi
           gh release create "$RELEASE_TAG" "$fabric" "$neoforge" SHA256SUMS.txt \
-            --verify-tag --prerelease --title "$TITLE $VERSION" --notes-from-tag
+            --verify-tag "$latest" --title "$TITLE $VERSION" --notes-from-tag

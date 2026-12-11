@@ -60,6 +60,8 @@ Use Java 21. Build Pocket Slate `0.1.0-chromium.33` and Inlay Web `0.1.0-probe.2
 
 A `web-media-v<mod_version>` tag builds Web & Media. A `media-box-v<mod_version>` tag builds Media Box using the version in `media-box/gradle.properties`. Use annotated tags for the changelog. GitHub Actions downloads the matching dependency JARs and publishes the Fabric and NeoForge builds with their SHA-256 checksums.
 
+Web & Media releases appear as **Latest**. Media Box releases are listed under their own version on the Releases page.
+
 To retry a release for an existing tag, run **Build and publish add-on** from GitHub Actions with the tag as input.
 
 ## Credits

@@ -60,6 +60,8 @@ Use Java 21. Build Pocket Slate `0.1.0-chromium.33` and Inlay Web `0.1.0-probe.2
 
 A `web-media-v<mod_version>` tag builds Web & Media. A `media-box-v<mod_version>` tag builds Media Box using the version in `media-box/gradle.properties`. Use annotated tags for the changelog. GitHub Actions downloads the matching dependency JARs and publishes the Fabric and NeoForge builds with their SHA-256 checksums.
 
+To retry a release for an existing tag, run **Build and publish add-on** from GitHub Actions with the tag as input.
+
 ## Credits
 
 Pocket Slate Web & Media is developed by **Gaigen**. See the bundled [Shaka Player](src/main/resources/META-INF/licenses/shaka-player-5.3.7.txt) and [Inter](src/main/resources/META-INF/licenses/inter-ofl.txt) notices.

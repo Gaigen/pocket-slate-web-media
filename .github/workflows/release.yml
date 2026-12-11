@@ -3,6 +3,15 @@ name: Build and publish add-on
 on:
   push:
     tags: ['web-media-v*', 'media-box-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing add-on release tag
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -11,9 +20,12 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
           persist-credentials: false
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
@@ -24,16 +36,17 @@ jobs:
         id: project
         shell: bash
         run: |
-          case "$GITHUB_REF_NAME" in
+          case "$RELEASE_TAG" in
             web-media-v*) project=web-media; directory=.; title="Pocket Slate Web & Media" ;;
             media-box-v*) project=media-box; directory=media-box; title="Pocket Slate Media Box" ;;
+            *) echo "Unknown release tag: $RELEASE_TAG" >&2; exit 1 ;;
           esac
           properties="$directory/gradle.properties"
           version=$(sed -n 's/^mod_version=//p' "$properties")
           minecraft=$(sed -n 's/^minecraft_version=//p' "$properties")
           test -n "$version"
           test -n "$minecraft"
-          test "$GITHUB_REF_NAME" = "$project-v$version"
+          test "$RELEASE_TAG" = "$project-v$version"
           {
             echo "project=$project"
             echo "directory=$directory"
@@ -101,9 +114,9 @@ jobs:
           neoforge="$DIRECTORY/neoforge/build/libs/$stem-neoforge.jar"
           sha256sum "$fabric" "$neoforge" | sed -E 's#(  ).*/#\1#' > SHA256SUMS.txt
 
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "Release already exists for $GITHUB_REF_NAME"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release already exists for $RELEASE_TAG"
             exit 0
           fi
-          gh release create "$GITHUB_REF_NAME" "$fabric" "$neoforge" SHA256SUMS.txt \
+          gh release create "$RELEASE_TAG" "$fabric" "$neoforge" SHA256SUMS.txt \
             --verify-tag --prerelease --title "$TITLE $VERSION" --notes-from-tag

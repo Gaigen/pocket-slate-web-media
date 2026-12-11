@@ -4,7 +4,7 @@ Pocket Slate Web & Media is a client add-on for Minecraft Java Edition 1.21.1. I
 
 ## Windows x64 quick start
 
-1. Install **Pocket Slate**, **Inlay Web** (use `0.1.0-probe.24` for this beta) and **Pocket Slate Web & Media** for Minecraft **1.21.1** using your usual mod manager. Use **Java 21**. Fabric also requires Fabric API.
+1. Install **Pocket Slate** (tested with `0.1.0-chromium.33`), **Inlay Web** (use `0.1.0-probe.24` for this beta) and **Pocket Slate Web & Media** for Minecraft **1.21.1** using your usual mod manager. Use **Java 21**. Fabric also requires Fabric API.
 2. Open the phone. Select **Download Chromium** once to download about **191 MB**. The phone shows progress, verifies the download and opens after installation. Future openings reuse the installed runtime.
 3. For YouTube, open **All Apps → YouTube** and select **Prepare playback** once. The addon downloads and verifies about **115 MB** of playback tools for that Minecraft profile. When **Playback tools are ready** appears, open a video from the home page or search.
 

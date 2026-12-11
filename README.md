@@ -48,13 +48,17 @@ The Browser start page, history, and bookmarks use `config/pocket-slate-browser.
 
 ## Build
 
-Use Java 21. Build Pocket Slate `0.1.0-chromium.31` and Inlay Web `0.1.0-probe.20` in sibling checkouts before running the wrapper. Users can run the add-on with Pocket Slate `0.1.0-chromium.28` or later through the Pocket Slate Add-on API v1.
+Use Java 21. Build Pocket Slate `0.1.0-chromium.33` and Inlay Web `0.1.0-probe.24` in sibling checkouts before running the wrapper. Users can run the add-on with Pocket Slate `0.1.0-chromium.28` or later through the Pocket Slate Add-on API v1.
 
 ```powershell
 .\gradlew.bat :fabric:remapJar :neoforge:jar
 ```
 
 `pocket-slate-web-media` JARs are written to `fabric/build/libs/` and `neoforge/build/libs/`. To use dependency JARs stored elsewhere, pass `-PphoneFabricJar`, `-PwebFabricJar`, `-PphoneNeoForgeJar`, or `-PwebNeoForgeJar` with absolute paths.
+
+## Releases
+
+A `web-media-v<mod_version>` tag builds Web & Media. A `media-box-v<mod_version>` tag builds Media Box using the version in `media-box/gradle.properties`. Use annotated tags for the changelog. GitHub Actions downloads the matching dependency JARs and publishes the Fabric and NeoForge builds with their SHA-256 checksums.
 
 ## Credits
 

@@ -1,0 +1,109 @@
+name: Build and publish add-on
+
+on:
+  push:
+    tags: ['web-media-v*', 'media-box-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Validate release version
+        id: project
+        shell: bash
+        run: |
+          case "$GITHUB_REF_NAME" in
+            web-media-v*) project=web-media; directory=.; title="Pocket Slate Web & Media" ;;
+            media-box-v*) project=media-box; directory=media-box; title="Pocket Slate Media Box" ;;
+          esac
+          properties="$directory/gradle.properties"
+          version=$(sed -n 's/^mod_version=//p' "$properties")
+          minecraft=$(sed -n 's/^minecraft_version=//p' "$properties")
+          test -n "$version"
+          test -n "$minecraft"
+          test "$GITHUB_REF_NAME" = "$project-v$version"
+          {
+            echo "project=$project"
+            echo "directory=$directory"
+            echo "version=$version"
+            echo "minecraft=$minecraft"
+            echo "title=$title"
+          } >> "$GITHUB_OUTPUT"
+      - name: Build Fabric and NeoForge JARs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT: ${{ steps.project.outputs.project }}
+          DIRECTORY: ${{ steps.project.outputs.directory }}
+          MINECRAFT: ${{ steps.project.outputs.minecraft }}
+        run: |
+          dependencies="$RUNNER_TEMP/dependencies"
+          properties="$DIRECTORY/gradle.properties"
+          download_pair() {
+            local repo=$1 tag=$2 stem=$3
+            gh release download "$tag" --repo "$repo" --dir "$dependencies" \
+              --pattern "$stem-fabric.jar" --pattern "$stem-neoforge.jar"
+            test -s "$dependencies/$stem-fabric.jar"
+            test -s "$dependencies/$stem-neoforge.jar"
+          }
+
+          web_version=$(sed -n 's/^web_version=//p' "$properties")
+          web_stem="inlay-web-$web_version+$MINECRAFT"
+          download_pair Gaigen/inlay-web "v$web_version" "$web_stem"
+          args=(
+            "-PwebFabricJar=$dependencies/$web_stem-fabric.jar"
+            "-PwebNeoForgeJar=$dependencies/$web_stem-neoforge.jar"
+          )
+
+          if [[ "$PROJECT" == web-media ]]; then
+            phone_version=$(sed -n 's/^phone_version=//p' "$properties")
+            phone_stem="pocket-slate-$phone_version+$MINECRAFT"
+            download_pair Gaigen/pocket-slate "v$phone_version" "$phone_stem"
+            args+=(
+              "-PphoneFabricJar=$dependencies/$phone_stem-fabric.jar"
+              "-PphoneNeoForgeJar=$dependencies/$phone_stem-neoforge.jar"
+            )
+          else
+            retro_version=$(sed -n 's/^retroconsole_version=//p' "$properties")
+            retro_stem="retroconsole-$retro_version+$MINECRAFT"
+            download_pair Gaigen/retroconsole "v$retro_version-mc$MINECRAFT" "$retro_stem"
+            args+=(
+              "-PretroFabricJar=$dependencies/$retro_stem-fabric.jar"
+              "-PretroNeoForgeJar=$dependencies/$retro_stem-neoforge.jar"
+            )
+          fi
+
+          ./gradlew --no-daemon -p "$DIRECTORY" :fabric:remapJar :neoforge:jar "${args[@]}"
+      - name: Publish both loaders
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT: ${{ steps.project.outputs.project }}
+          DIRECTORY: ${{ steps.project.outputs.directory }}
+          VERSION: ${{ steps.project.outputs.version }}
+          MINECRAFT: ${{ steps.project.outputs.minecraft }}
+          TITLE: ${{ steps.project.outputs.title }}
+        run: |
+          stem="pocket-slate-$PROJECT-$VERSION+$MINECRAFT"
+          fabric="$DIRECTORY/fabric/build/libs/$stem-fabric.jar"
+          neoforge="$DIRECTORY/neoforge/build/libs/$stem-neoforge.jar"
+          sha256sum "$fabric" "$neoforge" | sed -E 's#(  ).*/#\1#' > SHA256SUMS.txt
+
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release already exists for $GITHUB_REF_NAME"
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" "$fabric" "$neoforge" SHA256SUMS.txt \
+            --verify-tag --prerelease --title "$TITLE $VERSION" --notes-from-tag

@@ -3,7 +3,9 @@
   "id": "pocket_slate_media_box",
   "version": "${version}",
   "name": "Pocket Slate Media Box",
-  "description": "Plays web video on nearby RetroConsole TVs.",
+  "description": "A media player block that plays YouTube and direct video links on RetroConsole TVs, with local playback and distance-based audio.",
+  "license": "All Rights Reserved",
+  "icon": "pocket-slate-media-box-icon.png",
   "authors": ["Gaigen"],
   "entrypoints": {
     "main": ["com.pocketslate.mediabox.fabric.MediaBoxFabric"],
@@ -11,12 +13,12 @@
   },
   "mixins": ["pocket_slate_media_box.mixins.json"],
   "depends": {
-    "minecraft": "~1.21.1",
+    "minecraft": "1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "retroconsole": ">=0.3.6"
+    "retroconsole": ">=${retroVersion}"
   },
   "suggests": {
-    "retroconsole_web": ">=0.1.0-probe.20"
+    "retroconsole_web": ">=${webVersion}"
   }
 }

@@ -3,7 +3,9 @@
   "id": "pocket_slate_browser",
   "version": "${version}",
   "name": "Pocket Slate Web & Media",
-  "description": "An HTTPS browser, YouTube, SoundCloud and TikTok for Pocket Slate.",
+  "description": "A private HTTPS browser and apps for YouTube, SoundCloud, and TikTok on the Pocket Slate phone.",
+  "license": "All Rights Reserved",
+  "icon": "pocket-slate-web-media-icon.png",
   "authors": ["Gaigen"],
   "environment": "client",
   "entrypoints": {
@@ -11,7 +13,7 @@
   },
   "mixins": ["pocket_slate_browser.mixins.json"],
   "depends": {
-    "minecraft": "~1.21.1",
+    "minecraft": "1.21.1",
     "java": ">=21",
     "retroconsole_media": ">=${phoneVersion}",
     "retroconsole_web": ">=${webVersion}"

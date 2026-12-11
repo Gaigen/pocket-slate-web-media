@@ -30,9 +30,9 @@ subprojects {
     tasks.named('processResources') {
         inputs.property 'version', project.version
         inputs.property 'phoneVersion', min_phone_version
-        inputs.property 'webVersion', web_version
+        inputs.property 'webVersion', min_web_version
         filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
-            expand version: project.version, phoneVersion: min_phone_version, webVersion: web_version
+            expand version: project.version, phoneVersion: min_phone_version, webVersion: min_web_version
         }
     }
 }

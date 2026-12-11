@@ -99,6 +99,11 @@ final class MediaBoxScreen extends Screen {
         updateControls();
     }
 
+    @Override public void removed() {
+        super.removed();
+        MediaBoxClient.saveSettings();
+    }
+
     private void start() {
         if (ChromiumRuntime.needsPreparation()) {
             ChromiumRuntime.prepare();

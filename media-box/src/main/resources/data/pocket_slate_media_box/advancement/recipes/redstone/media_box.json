@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_redstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:redstone"}]}
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "pocket_slate_media_box:media_box"}
+    }
+  },
+  "requirements": [["has_redstone", "has_recipe"]],
+  "rewards": {"recipes": ["pocket_slate_media_box:media_box"]}
+}

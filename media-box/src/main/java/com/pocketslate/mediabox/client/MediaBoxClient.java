@@ -29,8 +29,7 @@ public final class MediaBoxClient {
     private static final Gson JSON = new Gson();
     private static Session session;
     private static MediaBoxYouTube youtube;
-    private static double volume = 0.7;
-    private static int soundRange = 24;
+    private static MediaBoxSettings settings;
 
     private MediaBoxClient() {}
 
@@ -54,11 +53,16 @@ public final class MediaBoxClient {
         return !active(box) || session.muted;
     }
 
-    static double volume() { return volume; }
+    private static MediaBoxSettings settings() {
+        if (settings == null) settings = new MediaBoxSettings(Minecraft.getInstance().gameDirectory.toPath());
+        return settings;
+    }
 
-    static void setVolume(double value) { volume = Math.clamp(value, 0, 1); }
-    static int soundRange() { return soundRange; }
-    static void setSoundRange(int blocks) { soundRange = Math.clamp(blocks, MIN_RANGE, MAX_RANGE); }
+    static double volume() { return settings().volume(); }
+    static void setVolume(double value) { settings().setVolume(value); }
+    static int soundRange() { return settings().soundRange(); }
+    static void setSoundRange(int blocks) { settings().setSoundRange(blocks); }
+    static void saveSettings() { if (settings != null) settings.save(); }
 
     static VideoTracks tracks(BlockPos box) {
         return active(box) ? session.tracks : VideoTracks.EMPTY;
@@ -126,7 +130,7 @@ public final class MediaBoxClient {
         var next = new Session(game.level, box, screen, address.toASCIIString(), playback);
         final String page;
         try {
-            page = document(next.address, clip, volume);
+            page = document(next.address, clip, volume());
         } catch (IOException missingPlayer) {
             if (playback != null) playback.close();
             return false;
@@ -237,8 +241,8 @@ public final class MediaBoxClient {
         if (screen == null) return 0;
         var listener = game.getCameraEntity() == null ? game.player.getEyePosition() : game.getCameraEntity().getEyePosition();
         double distance = Math.sqrt(active.box.distToCenterSqr(listener));
-        double attenuation = Math.clamp(1 - distance / soundRange, 0, 1);
-        return Math.round(volume * attenuation * 1000) / 1000.0;
+        double attenuation = Math.clamp(1 - distance / soundRange(), 0, 1);
+        return Math.round(volume() * attenuation * 1000) / 1000.0;
     }
 
     public static ResourceLocation picture(ScreenBlockEntity screen, ResourceLocation fallback) {
@@ -333,7 +337,7 @@ public final class MediaBoxClient {
         boolean muted = true;
         boolean started;
         long waitingSince = System.nanoTime();
-        double appliedVolume = volume;
+        double appliedVolume = volume();
         VideoTracks tracks = VideoTracks.EMPTY;
         double position;
         double duration;

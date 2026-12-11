@@ -6,7 +6,9 @@ license="All Rights Reserved"
 modId="pocket_slate_browser"
 version="${version}"
 displayName="Pocket Slate Web & Media"
-description="An HTTPS browser, YouTube, SoundCloud and TikTok for Pocket Slate."
+description="A private HTTPS browser and apps for YouTube, SoundCloud, and TikTok on the Pocket Slate phone."
+logoFile="pocket-slate-web-media-icon.png"
+logoBlur=false
 authors="Gaigen"
 displayTest="IGNORE_ALL_VERSION"
 

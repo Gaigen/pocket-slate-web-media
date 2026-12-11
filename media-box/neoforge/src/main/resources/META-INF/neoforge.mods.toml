@@ -6,7 +6,9 @@ license="All Rights Reserved"
 modId="pocket_slate_media_box"
 version="${version}"
 displayName="Pocket Slate Media Box"
-description="Plays web video on nearby RetroConsole TVs."
+description="A media player block that plays YouTube and direct video links on RetroConsole TVs, with local playback and distance-based audio."
+logoFile="pocket-slate-media-box-icon.png"
+logoBlur=false
 authors="Gaigen"
 
 [[mixins]]
@@ -21,13 +23,13 @@ side="BOTH"
 [[dependencies.pocket_slate_media_box]]
 modId="retroconsole"
 type="required"
-versionRange="[0.3.6,)"
+versionRange="[${retroVersion},)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.pocket_slate_media_box]]
 modId="retroconsole_web"
 type="required"
-versionRange="[0.1.0-probe.20,)"
+versionRange="[${webVersion},)"
 ordering="AFTER"
 side="CLIENT"

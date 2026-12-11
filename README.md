@@ -6,7 +6,7 @@ A client-side add-on for Minecraft 1.21.1 that adds an HTTPS browser, SoundCloud
 
 Install **Pocket Slate**, **Inlay Web** and this add-on for your loader on the client. The [installation guide](docs/installation.md) covers Chromium, the separate YouTube tool setup and the platforms tested so far.
 
-This repository also contains [Media Box](media-box/README.md), a separate JAR that plays video on RetroConsole TVs.
+This repository also contains [Media Box](media-box/README.md), a separate JAR that plays video on RetroConsole TVs. Web & Media is client-side. It adds apps to the phone's **All Apps** menu without adding crafting recipes.
 
 ## Browser
 
@@ -41,6 +41,10 @@ Open **TikTok** from **All Apps** and paste a public video or playlist link. The
 Enter a title or a topic to open TikTok's video search in the phone browser. **Explore TikTok** opens the official Explore page. Use the phone's bottom bar to return to the TikTok app.
 
 Use the arrow buttons, mouse wheel, or a vertical swipe to move through your feed. Press **Esc** to keep the player on the held phone or use the bottom bar to close it. Playback depends on whether the video or playlist is available in the embedded player.
+
+## Settings and downloads
+
+The Browser start page, history, and bookmarks use `config/pocket-slate-browser.json`. Media settings, saved entries, and recent entries live under `config/pocket-slate-youtube/`, `config/pocket-slate-soundcloud/`, and `config/pocket-slate-tiktok/`. YouTube tools use `config/pocket-slate-youtube/tools/`. The installation guide describes the downloads and their sources.
 
 ## Build
 

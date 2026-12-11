@@ -1,6 +1,8 @@
 # Pocket Slate Media Box
 
-A Minecraft 1.21.1 add-on that plays web video on RetroConsole TVs. Install the matching Fabric or NeoForge builds of RetroConsole and Media Box on the client and on a dedicated server. Install Inlay Web on the client for playback. The Pocket Slate phone is optional.
+A Minecraft 1.21.1 add-on that plays web video on RetroConsole TVs. Install RetroConsole 0.3.4 or newer and the matching Fabric or NeoForge build of Media Box on the client and on a dedicated server. Install Inlay Web on the client for playback. The Pocket Slate phone is optional.
+
+Find Media Box in the **Redstone Blocks** creative tab. Pick up redstone to unlock the recipe in the crafting book. Craft it with 3 iron ingots, 2 copper ingots, 1 redstone dust, and 3 smooth stone.
 
 Place the Media Box directly beside a RetroConsole screen and right-click the box. Paste a YouTube video link or a direct HTTPS video URL and select **Watch**. YouTube accepts standard, shortened, and Shorts links to individual videos.
 
@@ -8,7 +10,9 @@ The first run may ask to install Chromium. On Windows x64, the box can download 
 
 The menu shows which step the player is waiting on and how long it has been waiting. Paste another link to change the video, or retry if the player times out. Use the timeline to seek. YouTube shows the quality and audio tracks available for the playing stream.
 
-Playback starts muted. Set the listening radius with **Sound range** and adjust the volume separately. The sound fades with distance from the Media Box and reaches zero at the set radius. Close the menu to let the video continue in the world.
+Playback starts muted. Set the listening radius with **Sound range** (4–64 blocks) and adjust **Volume** separately. The sound fades with distance from the Media Box. Close the menu to let video continue in the world.
+
+Media Box saves these two client settings to `config/pocket-slate-media-box.json` when you close the menu after changing a slider. The defaults are 70 percent volume and a 24-block radius. Playback is controlled on each client.
 
 The Media Box follows the TV's current aperture and assembled screen wall while the video keeps its position. A RetroConsole game takes priority on a shared screen. Playback is local to the client. Leaving the world or breaking the Media Box stops it. Screen chunks load through Minecraft's normal rendering distance.
 

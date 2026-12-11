@@ -40,6 +40,8 @@ subprojects {
     tasks.named('compileJava') { dependsOn prepareYoutubeSources }
     tasks.named('processResources') {
         inputs.property 'version', project.version
+        inputs.property 'webVersion', min_web_version
+        inputs.property 'retroVersion', retroconsole_version
         from(rootProject.file('../src/main/resources/assets/pocket_slate_browser/youtube/shaka-player.js')) {
             into 'assets/pocket_slate_media_box/player'
         }
@@ -47,7 +49,7 @@ subprojects {
             into 'META-INF/licenses'
         }
         filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
-            expand version: project.version
+            expand version: project.version, webVersion: min_web_version, retroVersion: retroconsole_version
         }
     }
 }

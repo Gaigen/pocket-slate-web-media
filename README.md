@@ -4,7 +4,9 @@ A client-side add-on for Minecraft 1.21.1 that adds an HTTPS browser, SoundCloud
 
 ## Install
 
-Install **Pocket Slate**, **Inlay Web** and this add-on for your loader on the client. The [installation guide](docs/installation.md) covers Chromium, the separate YouTube tool setup and the platforms tested so far.
+Download [Web & Media 0.1.37](https://github.com/Gaigen/pocket-slate-web-media/releases/tag/web-media-v0.1.37) for **Minecraft 1.21.1** on **Fabric or NeoForge**. Use **Java 21**. Fabric also requires Fabric API.
+
+Install the matching Web & Media JAR, [Pocket Slate](https://github.com/Gaigen/pocket-slate#install) and [Inlay Web](https://github.com/Gaigen/inlay-web#install) on the client. Choose the 1.21.1 build of each dependency. The [installation guide](docs/installation.md) covers Chromium, the separate YouTube tool setup and the platforms tested so far.
 
 This repository also contains [Media Box](media-box/README.md), a separate JAR that plays video on RetroConsole TVs. Web & Media is client-side. It adds apps to the phone's **All Apps** menu without adding crafting recipes.
 

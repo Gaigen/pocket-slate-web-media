@@ -1,6 +1,14 @@
 # Pocket Slate Media Box
 
-A Minecraft 1.21.1 add-on that plays web video on RetroConsole TVs. Install RetroConsole 0.3.4 or newer and the matching Fabric or NeoForge build of Media Box on the client and on a dedicated server. Install Inlay Web on the client for playback. The Pocket Slate phone is optional.
+Media Box plays web video on RetroConsole TVs.
+
+## Install
+
+Download [Media Box 0.1.5](https://github.com/Gaigen/pocket-slate-web-media/releases/tag/media-box-v0.1.5) for **Minecraft 1.21.1** on **Fabric or NeoForge**. Use **Java 21**. Fabric also requires Fabric API.
+
+Install Media Box and [RetroConsole](https://github.com/Gaigen/retroconsole#download) 0.3.4 or newer on both the client and the dedicated server. Install [Inlay Web](https://github.com/Gaigen/inlay-web#install) on the client for playback. Choose the 1.21.1 build of each dependency. The Pocket Slate phone is optional.
+
+## In game
 
 Find Media Box in the **Redstone Blocks** creative tab. Pick up redstone to unlock the recipe in the crafting book. Craft it with 3 iron ingots, 2 copper ingots, 1 redstone dust, and 3 smooth stone.
 
